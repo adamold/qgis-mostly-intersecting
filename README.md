@@ -5,7 +5,7 @@ Select polygons by the share of each feature’s area that lies inside a boundar
 ## Use in QGIS
 
 1. Open **Plugins → Manage and Install Plugins → Install from ZIP**. Select the ZIP file and install it.
-2. Open **Vector → Area selection → Mostly Intersecting**. The same tool is available by name in the Processing Toolbox.
+2. Open **Edit → Select → Mostly Intersecting…**. You can also open it under **Vector → Area selection**. The same tool is available by name in the Processing Toolbox.
 3. Under **Select polygons from**, choose the parcels or other polygons to select. Under **Boundary polygons**, choose the layer defining the area of interest. To use just one district from a layer of many, select that district first and check **Selected features only** on the boundary input.
 4. Set **Minimum area inside (%)** and click **Run**. A successful run replaces the selection on the target layer and leaves its geometries unchanged.
 

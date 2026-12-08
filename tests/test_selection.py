@@ -40,6 +40,33 @@ def layer(geoms, code="3857"):
     return result
 
 
+class MenuTests(unittest.TestCase):
+    def test_select_entry_opens_processing_dialog_and_unloads(self):
+        from unittest.mock import Mock, patch
+        from types import SimpleNamespace
+        from qgis.PyQt.QtWidgets import QMenu, QMainWindow
+        from select_by_coverage.plugin import CoveragePlugin
+        window = QMainWindow()
+        edit = QMenu("Edit", window)
+        select = edit.addMenu("Select")
+        select.setObjectName("mMenuSelect")
+        iface = Mock()
+        iface.mainWindow.return_value = window
+        iface.editMenu.return_value = edit
+        iface.activeLayer.return_value = None
+        plugin = CoveragePlugin(iface)
+        with patch.object(plugin, "initProcessing"):
+            plugin.initGui()
+        action = plugin.action
+        self.assertIn(action, select.actions())
+        show = Mock()
+        with patch.dict(sys.modules, processing=SimpleNamespace(execAlgorithmDialog=show)):
+            action.trigger()
+        show.assert_called_once_with("areacoverage:selectbypercentinside", {})
+        plugin.unload()
+        self.assertNotIn(action, select.actions())
+
+
 class SelectionTests(unittest.TestCase):
     def tearDown(self):
         QgsProject.instance().removeAllMapLayers()

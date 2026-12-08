@@ -2,7 +2,7 @@
 name=Mostly Intersecting
 description=Select polygons with at least a specified percentage of their area inside a boundary.
 about=Choose a polygon layer, one or more boundary polygons, and a minimum percentage. Overlapping boundaries are counted once. The tool changes the selection without writing a new layer. Select Within also offers percentage selection. This tool focuses on polygon area and lets you choose the measurement CRS. It works with QGIS 3.40 and QGIS 4 and requires no additional Python packages.
-version=0.1.2
+version=0.1.3
 qgisMinimumVersion=3.40
 qgisMaximumVersion=4.99
 supportsQt6=True
@@ -18,6 +18,7 @@ repository=https://github.com/adamold/qgis-mostly-intersecting
 tracker=https://github.com/adamold/qgis-mostly-intersecting/issues
 icon=icon.png
 license=GPL-3.0-only
-changelog=0.1.2 - Rename the plugin to Mostly Intersecting. The Processing algorithm ID is unchanged.
+changelog=0.1.3 - Add Mostly Intersecting to Edit > Select.
+    0.1.2 - Rename the plugin to Mostly Intersecting. The Processing algorithm ID is unchanged.
     0.1.1 - Add plugin directory metadata, license, icon, and Processing provider initialization.
     0.1.0 - Initial polygon selection tool with an adjustable minimum area percentage.

@@ -1,4 +1,5 @@
 from qgis.core import QgsApplication, QgsProcessingProvider
+from qgis.PyQt.QtWidgets import QMenu
 from .algorithm import SelectByCoverage
 
 try:
@@ -32,6 +33,10 @@ class CoveragePlugin:
         self.action = QAction("Mostly Intersecting…", self.iface.mainWindow())
         self.action.setObjectName("SelectByPercentInside")
         self.action.triggered.connect(self.open_dialog)
+        # Designer object names are stable across interface languages.
+        self.select_menu = self.iface.editMenu().findChild(QMenu, "mMenuSelect")
+        if self.select_menu is not None:
+            self.select_menu.addAction(self.action)
         self.iface.addPluginToVectorMenu("Area selection", self.action)
 
     def open_dialog(self):
@@ -45,6 +50,9 @@ class CoveragePlugin:
 
     def unload(self):
         if getattr(self, "action", None):
+            if self.select_menu is not None:
+                self.select_menu.removeAction(self.action)
+                self.select_menu = None
             self.iface.removePluginVectorMenu("Area selection", self.action)
             self.action.deleteLater()
             self.action = None
