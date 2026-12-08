@@ -1,4 +1,7 @@
 import math
+from pathlib import Path
+
+from qgis.PyQt.QtGui import QIcon
 
 from qgis.core import (
     Qgis, QgsCoordinateReferenceSystem, QgsFeatureRequest, QgsGeometry, QgsProcessing,
@@ -10,7 +13,14 @@ from qgis.core import (
 from qgis.PyQt import sip
 
 
+def plugin_icon():
+    return QIcon(str(Path(__file__).with_name("icon.png")))
+
+
 class SelectByCoverage(QgsProcessingAlgorithm):
+    def icon(self):
+        return plugin_icon()
+
     def name(self):
         return "selectbypercentinside"
 

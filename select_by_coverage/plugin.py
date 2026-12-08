@@ -1,6 +1,7 @@
 from qgis.core import QgsApplication, QgsProcessingProvider
-from qgis.PyQt.QtWidgets import QMenu
-from .algorithm import SelectByCoverage
+from qgis.PyQt.QtCore import QEvent, QObject, QTimer
+from qgis.PyQt.QtWidgets import QMenu, QToolButton
+from .algorithm import SelectByCoverage, plugin_icon
 
 try:
     from qgis.PyQt.QtGui import QAction
@@ -15,8 +16,50 @@ class CoverageProvider(QgsProcessingProvider):
     def name(self):
         return "Mostly Intersecting"
 
+    def icon(self):
+        return plugin_icon()
+
     def loadAlgorithms(self):
         self.addAlgorithm(SelectByCoverage())
+
+
+class SelectionDropdown(QObject):
+    """Attach to Processing's split button regardless of plugin startup order."""
+    def __init__(self, toolbar, action):
+        super().__init__(action)
+        self.toolbar = toolbar
+        self.action = action
+        self.timer = QTimer(self)
+        self.timer.setSingleShot(True)
+        self.timer.timeout.connect(self.attach)
+        toolbar.installEventFilter(self)
+        self.attach()
+        self.timer.start(0)
+
+    def eventFilter(self, watched, event):
+        if event.type() == QEvent.Type.ActionAdded:
+            self.timer.start(0)
+        return False
+
+    def attach(self):
+        for group in self.toolbar.actions():
+            button = self.toolbar.widgetForAction(group)
+            if not isinstance(button, QToolButton):
+                continue
+            actions = button.actions()
+            if (group.objectName() == "selectByToolButton" or
+                    any(a.data() == "native:selectbylocation" for a in actions)):
+                if self.action not in actions:
+                    button.addAction(self.action)
+                break
+
+    def detach(self):
+        self.toolbar.removeEventFilter(self)
+        self.timer.stop()
+        for group in self.toolbar.actions():
+            button = self.toolbar.widgetForAction(group)
+            if isinstance(button, QToolButton) and self.action in button.actions():
+                button.removeAction(self.action)
 
 
 class CoveragePlugin:
@@ -30,13 +73,15 @@ class CoveragePlugin:
 
     def initGui(self):
         self.initProcessing()
-        self.action = QAction("Mostly Intersecting…", self.iface.mainWindow())
+        self.action = QAction(plugin_icon(), "Mostly Intersecting…", self.iface.mainWindow())
+        self.action.setIconVisibleInMenu(True)
         self.action.setObjectName("SelectByPercentInside")
         self.action.triggered.connect(self.open_dialog)
         # Designer object names are stable across interface languages.
         self.select_menu = self.iface.editMenu().findChild(QMenu, "mMenuSelect")
         if self.select_menu is not None:
             self.select_menu.addAction(self.action)
+        self.dropdown = SelectionDropdown(self.iface.selectionToolBar(), self.action)
         self.iface.addPluginToVectorMenu("Area selection", self.action)
 
     def open_dialog(self):
@@ -50,6 +95,8 @@ class CoveragePlugin:
 
     def unload(self):
         if getattr(self, "action", None):
+            self.dropdown.detach()
+            self.dropdown = None
             if self.select_menu is not None:
                 self.select_menu.removeAction(self.action)
                 self.select_menu = None

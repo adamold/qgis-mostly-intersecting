@@ -44,13 +44,23 @@ class MenuTests(unittest.TestCase):
     def test_select_entry_opens_processing_dialog_and_unloads(self):
         from unittest.mock import Mock, patch
         from types import SimpleNamespace
-        from qgis.PyQt.QtWidgets import QMenu, QMainWindow
-        from select_by_coverage.plugin import CoveragePlugin
+        from qgis.PyQt.QtWidgets import QMenu, QMainWindow, QToolBar, QToolButton
+        from select_by_coverage.plugin import CoveragePlugin, QAction
         window = QMainWindow()
         edit = QMenu("Edit", window)
         select = edit.addMenu("Select")
         select.setObjectName("mMenuSelect")
+        toolbar = QToolBar(window)
+        native = QToolButton(toolbar)
+        native_action = QAction("Localized title", native)
+        native.addAction(native_action)
+        native_action.setData("native:selectbylocation")
+        native.setDefaultAction(native_action)
+        toolbar.addWidget(native)
+        other = QToolButton(toolbar)
+        toolbar.addWidget(other)
         iface = Mock()
+        iface.selectionToolBar.return_value = toolbar
         iface.mainWindow.return_value = window
         iface.editMenu.return_value = edit
         iface.activeLayer.return_value = None
@@ -59,12 +69,27 @@ class MenuTests(unittest.TestCase):
             plugin.initGui()
         action = plugin.action
         self.assertIn(action, select.actions())
+        self.assertFalse(action.icon().pixmap(24, 24).isNull())
+        self.assertFalse(provider.icon().pixmap(24, 24).isNull())
+        self.assertFalse(provider.algorithms()[0].icon().pixmap(24, 24).isNull())
+        plugin.dropdown.attach()
+        self.assertEqual(native.actions().count(action), 1)
+        self.assertNotIn(action, other.actions())
+        self.assertIs(native.defaultAction(), native_action)
+        # Processing can recreate its button after the plugin loads.
+        toolbar.removeAction(toolbar.actions()[0])
+        new = QToolButton(toolbar)
+        replacement = toolbar.addWidget(new)
+        replacement.setObjectName("selectByToolButton")
+        app.processEvents()
+        self.assertIn(action, new.actions())
         show = Mock()
         with patch.dict(sys.modules, processing=SimpleNamespace(execAlgorithmDialog=show)):
             action.trigger()
         show.assert_called_once_with("areacoverage:selectbypercentinside", {})
         plugin.unload()
         self.assertNotIn(action, select.actions())
+        self.assertNotIn(action, new.actions())
 
 
 class SelectionTests(unittest.TestCase):
