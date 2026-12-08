@@ -12,7 +12,7 @@ class CoverageProvider(QgsProcessingProvider):
         return "areacoverage"
 
     def name(self):
-        return "Area selection"
+        return "Mostly Intersecting"
 
     def loadAlgorithms(self):
         self.addAlgorithm(SelectByCoverage())
@@ -29,7 +29,7 @@ class CoveragePlugin:
 
     def initGui(self):
         self.initProcessing()
-        self.action = QAction("Select by percent inside…", self.iface.mainWindow())
+        self.action = QAction("Mostly Intersecting…", self.iface.mainWindow())
         self.action.setObjectName("SelectByPercentInside")
         self.action.triggered.connect(self.open_dialog)
         self.iface.addPluginToVectorMenu("Area selection", self.action)

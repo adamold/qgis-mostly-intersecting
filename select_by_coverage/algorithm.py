@@ -15,7 +15,7 @@ class SelectByCoverage(QgsProcessingAlgorithm):
         return "selectbypercentinside"
 
     def displayName(self):
-        return "Select by percent inside"
+        return "Mostly Intersecting"
 
     def group(self):
         return "Selection"

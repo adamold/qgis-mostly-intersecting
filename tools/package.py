@@ -16,7 +16,7 @@ for key in ("name", "version", "description", "about", "author", "email",
 
 files = sorted([*SOURCE.glob("*.py"), SOURCE / "metadata.txt",
                 SOURCE / metadata["icon"], ROOT / "LICENSE", ROOT / "README.md"])
-out = ROOT / "dist" / f"{MODULE}-{metadata['version']}.zip"
+out = ROOT / "dist" / f"Mostly_Intersecting-{metadata['version']}.zip"
 out.parent.mkdir(exist_ok=True)
 with ZipFile(out, "w") as archive:
     for path in files:

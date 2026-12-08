@@ -1,11 +1,11 @@
-# Select by Percent Inside
+# Mostly Intersecting
 
 Select polygons by the share of each feature’s area that lies inside a boundary. The minimum is a numeric Processing parameter. It defaults to 90% and accepts decimals between 0 and 100.
 
 ## Use in QGIS
 
 1. Open **Plugins → Manage and Install Plugins → Install from ZIP**. Select the ZIP file and install it.
-2. Open **Vector → Area selection → Select by percent inside**. The same tool is available by name in the Processing Toolbox.
+2. Open **Vector → Area selection → Mostly Intersecting**. The same tool is available by name in the Processing Toolbox.
 3. Under **Select polygons from**, choose the parcels or other polygons to select. Under **Boundary polygons**, choose the layer defining the area of interest. To use just one district from a layer of many, select that district first and check **Selected features only** on the boundary input.
 4. Set **Minimum area inside (%)** and click **Run**. A successful run replaces the selection on the target layer and leaves its geometries unchanged.
 
@@ -27,7 +27,7 @@ The Processing algorithm ID is `areacoverage:selectbypercentinside`. The thresho
 
 ## Related tool
 
-[Select Within](https://plugins.qgis.org/plugins/SelectWithin/) also supports percentage-based selection and offers several other spatial tests. Select by Percent Inside focuses on polygon area, exposes the measurement CRS as a Processing parameter, and has been tested with QGIS 3.40.5 and 4.2.3.
+[Select Within](https://plugins.qgis.org/plugins/SelectWithin/) also supports percentage-based selection and offers several other spatial tests. Mostly Intersecting focuses on polygon area, exposes the measurement CRS as a Processing parameter, and has been tested with QGIS 3.40.5 and 4.2.3.
 
 ## Build and test
 
